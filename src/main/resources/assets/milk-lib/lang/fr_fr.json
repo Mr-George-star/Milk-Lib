@@ -1,0 +1,14 @@
+{
+  "block.milk-lib.milk_cauldron": "Chaudron de lait",
+  "item.milk-lib.milk_bottle": "Bouteille de lait",
+  "item.milk-lib.splash_milk_bottle": "Potion de lait jetable",
+  "item.milk-lib.lingering_milk_bottle": "Potion de lait persistante",
+  "block.milk-lib.milk_fluid_block": "Lait",
+  "fluid.milk-lib.still_milk": "Lait",
+  "fluid.milk-lib.flowing_milk": "Lait",
+  "item.milk-lib.milk_bottle.tooltip": "Supprime tous les effets !",
+  "item.milk-lib.splash_milk_bottle.tooltip": "Crée un nuage de courte durée capable de supprimer tous les effets!",
+  "item.milk-lib.lingering_milk_bottle.tooltip": "Crée un nuage persistant capable de supprimer tous les effets!",
+  "item.milk-lib.milk_arrow": "Flèche de lait",
+  "effect.milk-lib.random_purge": "Purification aléatoire"
+}

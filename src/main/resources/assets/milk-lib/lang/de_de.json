@@ -1,0 +1,14 @@
+{
+  "block.milk-lib.milk_cauldron": "Milchkessel",
+  "item.milk-lib.milk_bottle": "Milchflasche",
+  "item.milk-lib.splash_milk_bottle": "Wurftrank aus Milch",
+  "item.milk-lib.lingering_milk_bottle": "Verweiltrank aus Milch",
+  "block.milk-lib.milk_fluid_block": "Milch",
+  "fluid.milk-lib.still_milk": "Milch",
+  "fluid.milk-lib.flowing_milk": "Milch",
+  "item.milk-lib.milk_bottle.tooltip": "Entfernt alle Statuseffekte!",
+  "item.milk-lib.splash_milk_bottle.tooltip": "Erzeugt eine kurzlebige Wolke, die alle Statuseffekte entfernen kann!",
+  "item.milk-lib.lingering_milk_bottle.tooltip": "Erzeugt eine langlebige Wolke, die alle Statuseffekte entfernen kann!",
+  "item.milk-lib.milk_arrow": "Milchpfeil",
+  "effect.milk-lib.random_purge": "Zufällige Reinigung"
+}

@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.base.EmptyItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.FullItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.impl.tag.convention.v2.TagRegistration;
+import net.fabricmc.fabric.mixin.dimension.Schema2832Mixin;
 import net.george.milk.potion.*;
 import net.george.milk.potion.bottle.LingeringMilkBottle;
 import net.george.milk.potion.bottle.MilkBottle;
@@ -86,7 +87,7 @@ public class MilkLib implements ModInitializer {
 					.dimensions(0.5F, 0.5F)
 					.dimensions(0.5F, 0.5F)
 					.eyeHeight(0.13F).maxTrackingRange(4).trackingTickInterval(20)
-					.build("milk-lib:milk_arrow")
+					.build()
 	);
 
 	// effect & potion
