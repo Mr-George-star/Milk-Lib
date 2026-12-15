@@ -1,5 +1,6 @@
 package net.george.milk.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.george.milk.MilkLib;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -32,5 +33,16 @@ public abstract class EntityMixin {
 			}
 		}
 		return state;
+	}
+
+	@WrapWithCondition(
+			method = "checkWaterState",
+			at = @At(
+					value = "INVOKE",
+					target = "Lnet/minecraft/entity/Entity;onSwimmingStart()V"
+			)
+	)
+	private boolean milkLib$preventMilkSplash(Entity instance) {
+		return !instance.getEntityWorld().getFluidState(instance.getBlockPos()).isIn(MilkLib.MILK);
 	}
 }

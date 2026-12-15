@@ -6,10 +6,7 @@ import net.minecraft.block.FluidFillable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FlowableFluid;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.item.FluidModificationItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.*;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -38,17 +35,12 @@ public abstract class MilkBucketItemMixin implements FluidModificationItem {
 	private void onUse(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
 		ItemStack stack = user.getStackInHand(hand);
 		if (!stack.isOf(Items.MILK_BUCKET)) {
-			cir.cancel();
 			return;
 		}
 
 		BlockHitResult hitResult = milkLib$raycast(world, user);
-		if (hitResult.getType() == HitResult.Type.MISS) {
-			cir.setReturnValue(ActionResult.PASS);
-			return;
-		}
 		if (hitResult.getType() != HitResult.Type.BLOCK) {
-			cir.setReturnValue(ActionResult.PASS);
+			cir.setReturnValue(ItemUsage.consumeHeldItem(world, user, hand));
 			return;
 		}
 
@@ -88,7 +80,7 @@ public abstract class MilkBucketItemMixin implements FluidModificationItem {
 		boolean canPlace = state.isAir() || state.canBucketPlace(fluid) || (state.getBlock() instanceof FluidFillable && ((FluidFillable) state.getBlock()).canFillWithFluid(player, world, pos, state, fluid));
 
 		if (!canPlace) {
-			return hitResult != null && placeMilk(player, world, hitResult.getBlockPos().offset(hitResult.getSide()), null);
+			return false;
 		}
 
 		if (world.getDimension().ultrawarm()) {
@@ -101,12 +93,13 @@ public abstract class MilkBucketItemMixin implements FluidModificationItem {
 		}
 
 		if (state.getBlock() instanceof FluidFillable fillable && fluid == MilkLib.STILL_MILK) {
-			fillable.tryFillWithFluid(world, pos, state, flowableFluid.getStill(false));
+			if (!fillable.tryFillWithFluid(world, pos, state, flowableFluid.getStill(false))) {
+				return false;
+			}
 			playEmptyingSound(player, world, pos);
 			return true;
 		}
 
-		// isLiquid
 		if (!world.isClient && !state.isFullCube(world, pos)) {
 			world.breakBlock(pos, true);
 		}
