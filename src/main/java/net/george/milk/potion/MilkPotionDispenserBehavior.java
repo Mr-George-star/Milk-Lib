@@ -12,6 +12,7 @@ import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 
 @SuppressWarnings("resource")
 public enum MilkPotionDispenserBehavior implements DispenserBehavior {
@@ -39,7 +40,7 @@ public enum MilkPotionDispenserBehavior implements DispenserBehavior {
 
 			@Override
 			protected void playSound(BlockPointer pointer) {
-				pointer.world().syncWorldEvent(1002, pointer.pos(), 0);
+				pointer.world().syncWorldEvent(WorldEvents.DISPENSER_LAUNCHES_PROJECTILE, pointer.pos(), 0);
 			}
 		}).dispense(blockPointer, itemStack);
 	}

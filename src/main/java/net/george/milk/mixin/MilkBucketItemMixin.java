@@ -38,12 +38,8 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 	private void onUse(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<TypedActionResult<ItemStack>> cir) {
 		ItemStack stack = user.getStackInHand(hand);
 		BlockHitResult hitResult = raycast(world, user, RaycastContext.FluidHandling.NONE);
-		if (hitResult.getType() == HitResult.Type.MISS) {
-			cir.setReturnValue(TypedActionResult.pass(stack));
-			return;
-		}
 		if (hitResult.getType() != HitResult.Type.BLOCK) {
-			cir.setReturnValue(TypedActionResult.pass(stack));
+			cir.setReturnValue(ItemUsage.consumeHeldItem(world, user, hand));
 			return;
 		}
 
@@ -83,7 +79,7 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 		boolean canPlace = state.isAir() || state.canBucketPlace(fluid) || (state.getBlock() instanceof FluidFillable && ((FluidFillable) state.getBlock()).canFillWithFluid(player, world, pos, state, fluid));
 
 		if (!canPlace) {
-			return hitResult != null && placeMilk(player, world, hitResult.getBlockPos().offset(hitResult.getSide()), null);
+			return false;
 		}
 
 		if (world.getDimension().ultrawarm()) {
@@ -96,12 +92,13 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 		}
 
 		if (state.getBlock() instanceof FluidFillable fillable && fluid == MilkLib.STILL_MILK) {
-			fillable.tryFillWithFluid(world, pos, state, flowableFluid.getStill(false));
+			if (!fillable.tryFillWithFluid(world, pos, state, flowableFluid.getStill(false))) {
+				return false;
+			}
 			playEmptyingSound(player, world, pos);
 			return true;
 		}
 
-		// isLiquid
 		if (!world.isClient && !state.isFullCube(world, pos)) {
 			world.breakBlock(pos, true);
 		}

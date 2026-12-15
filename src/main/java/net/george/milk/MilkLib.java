@@ -11,8 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.base.EmptyItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.base.FullItemFluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.impl.tag.convention.v2.TagRegistration;
-import net.george.milk.potion.MilkAreaEffectCloudEntity;
-import net.george.milk.potion.MilkPotionDispenserBehavior;
+import net.george.milk.potion.*;
 import net.george.milk.potion.bottle.LingeringMilkBottle;
 import net.george.milk.potion.bottle.MilkBottle;
 import net.george.milk.potion.bottle.SplashMilkBottle;
@@ -21,8 +20,10 @@ import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.fluid.FlowableFluid;
+import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -30,10 +31,13 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static net.minecraft.item.Items.*;
 
@@ -44,6 +48,7 @@ public class MilkLib implements ModInitializer {
 
 	// tags
 	public static final TagKey<Block> MILK_PLACEMENT_DISALLOWED = TagKey.of(RegistryKeys.BLOCK, id("milk_placement_disallowed"));
+	public static final TagKey<Fluid> MILK = TagKey.of(RegistryKeys.FLUID, id("milk"));
 
 	// fluid registries
 	public static FlowableFluid STILL_MILK = Registry.register(Registries.FLUID, id("still_milk"), new MilkFluid.Still());
@@ -62,6 +67,7 @@ public class MilkLib implements ModInitializer {
 			new SplashMilkBottle(new Item.Settings().maxCount(1)));
 	public static Item LINGERING_MILK_BOTTLE = Registry.register(Registries.ITEM, id("lingering_milk_bottle"),
 			new LingeringMilkBottle(new Item.Settings().maxCount(1)));
+	public static Item MILK_ARROW = Registry.register(Registries.ITEM, id("milk_arrow"), new MilkArrowItem(new Item.Settings()));
 
 	// entity registries
 	public static EntityType<MilkAreaEffectCloudEntity> MILK_EFFECT_CLOUD_ENTITY_TYPE = Registry.register(
@@ -73,6 +79,19 @@ public class MilkLib implements ModInitializer {
 					.trackingTickInterval(10)
 					.build()
 	);
+	public static EntityType<MilkArrowEntity> MILK_ARROW_ENTITY_TYPE = Registry.register(
+			Registries.ENTITY_TYPE,
+			id("milk_arrow"),
+			EntityType.Builder.create(MilkArrowEntity::new, SpawnGroup.MISC)
+					.dimensions(0.5F, 0.5F)
+					.dimensions(0.5F, 0.5F)
+					.eyeHeight(0.13F).maxTrackingRange(4).trackingTickInterval(20)
+					.build("milk-lib:milk_arrow")
+	);
+
+	// effect & potion
+	public static final RegistryEntry.Reference<StatusEffect> RANDOM_PURGE = Registry
+			.registerReference(Registries.STATUS_EFFECT, id("random_purge"), new RandomPurgeEffect());
 
 	// extra conventional tag key for milk bottles
 	public static final TagKey<Item> MILK_BOTTLES = TagRegistration.ITEM_TAG.registerC("milk_bottle");
@@ -106,6 +125,7 @@ public class MilkLib implements ModInitializer {
 
 		DispenserBlock.registerBehavior(SPLASH_MILK_BOTTLE, MilkPotionDispenserBehavior.INSTANCE);
 		DispenserBlock.registerBehavior(LINGERING_MILK_BOTTLE, MilkPotionDispenserBehavior.INSTANCE);
+		DispenserBlock.registerProjectileBehavior(MILK_ARROW);
 
 		FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
 			builder.registerItemRecipe(MILK_BOTTLE, GUNPOWDER, SPLASH_MILK_BOTTLE);
@@ -131,13 +151,28 @@ public class MilkLib implements ModInitializer {
 	}
 
 	public static boolean tryRemoveRandomEffect(LivingEntity user) {
+		if (user.getWorld().isClient) {
+			return false;
+		}
+
 		if (!user.getStatusEffects().isEmpty()) {
-			int indexOfEffectToRemove = user.getWorld().random.nextInt(user.getStatusEffects().size());
-			StatusEffectInstance effectToRemove = (StatusEffectInstance) user.getStatusEffects().toArray()[indexOfEffectToRemove];
-			user.removeStatusEffect(effectToRemove.getEffectType());
+			int index = user.getWorld().random.nextInt(user.getStatusEffects().size());
+			StatusEffectInstance effect = (StatusEffectInstance) user.getStatusEffects().toArray()[index];
+			List<StatusEffectInstance> otherEffects = user.getStatusEffects().stream()
+					.filter(instance -> instance.getEffectType() != RANDOM_PURGE).toList();
+			if (otherEffects.isEmpty()) {
+				return false;
+			}
+			int randomIndex = user.getWorld().random.nextInt(otherEffects.size());
+			StatusEffectInstance toRemove = otherEffects.get(randomIndex);
+			user.removeStatusEffect(toRemove.getEffectType());
 			return true;
 		}
 		return false;
+	}
+
+	public static StatusEffectInstance createRandomPurgeEffect() {
+		return new StatusEffectInstance(RANDOM_PURGE, 10);
 	}
 
 	public static Identifier id(String name) {

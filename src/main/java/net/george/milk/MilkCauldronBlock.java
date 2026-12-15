@@ -12,6 +12,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.item.*;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.DyeColor;
@@ -29,7 +30,7 @@ import java.lang.reflect.Modifier;
 public class MilkCauldronBlock extends LeveledCauldronBlock {
 	static final CauldronBehavior.CauldronBehaviorMap MILK_CAULDRON_BEHAVIOR = CauldronBehavior.createMap("milk");
 	static final CauldronBehavior FILL_FROM_BUCKET = (state, world, pos, player, hand, stack) ->
-			CauldronBehavior.fillCauldron(world, pos, player, hand, stack, MilkLib.MILK_CAULDRON.getDefaultState().with(LEVEL, 3), SoundEvents.ITEM_BUCKET_EMPTY);
+			emptyBucket(state, world, pos, player, hand, stack, MilkLib.MILK_CAULDRON.getDefaultState().with(LEVEL, 3), SoundEvents.ITEM_BUCKET_EMPTY);
 	static final CauldronBehavior EMPTY_TO_BUCKET = (state, world, pos, player, hand, stack) ->
 			CauldronBehavior.emptyCauldron(state, world, pos, player, hand, stack, new ItemStack(Items.MILK_BUCKET), blockState -> blockState.get(LEVEL) == 3, SoundEvents.ITEM_BUCKET_FILL);
 	static final CauldronBehavior MILKIFY_DYEABLE_ITEM = (state, world, pos, player, hand, stack) -> {
@@ -154,6 +155,22 @@ public class MilkCauldronBlock extends LeveledCauldronBlock {
 
 	public static CauldronBehavior addOutputToItemExchange(ItemStack toFill, ItemStack filled, boolean ignoreComponent) {
 		return addBehavior(new OutputToItemCauldronBehavior(toFill, filled, ignoreComponent), toFill.getItem());
+	}
+
+	public static ItemActionResult emptyBucket(final BlockState state, final World world, final BlockPos pos, final PlayerEntity player, final Hand hand, final ItemStack itemInHand, final BlockState newState, final SoundEvent soundEvent) {
+		if (state.contains(LEVEL) && state.get(LEVEL) != 0) {
+			return ItemActionResult.FAIL;
+		}
+		if (!world.isClient) {
+			Item itemUsed = itemInHand.getItem();
+			player.setStackInHand(hand, ItemUsage.exchangeStack(itemInHand, player, new ItemStack(Items.BUCKET)));
+			player.incrementStat(Stats.FILL_CAULDRON);
+			player.incrementStat(Stats.USED.getOrCreateStat(itemUsed));
+			world.setBlockState(pos, newState);
+			world.playSound(null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+			world.emitGameEvent(null, GameEvent.FLUID_PLACE, pos);
+		}
+		return ItemActionResult.SUCCESS;
 	}
 
 	private static boolean typeAndDataEqual(ItemStack stack1, ItemStack stack2, boolean ignoreComponent) {
