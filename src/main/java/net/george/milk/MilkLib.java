@@ -141,6 +141,8 @@ public class MilkLib implements ModInitializer {
 		DispenserBlock.registerProjectileBehavior(MILK_ARROW);
 
 		FabricBrewingRecipeRegistryBuilder.BUILD.register(builder -> {
+			builder.registerPotionType(MILK_BOTTLE);
+			builder.registerPotionType(SPLASH_MILK_BOTTLE);
 			builder.registerItemRecipe(MILK_BOTTLE, GUNPOWDER, SPLASH_MILK_BOTTLE);
 			builder.registerItemRecipe(SPLASH_MILK_BOTTLE, DRAGON_BREATH, LINGERING_MILK_BOTTLE);
 		});
@@ -149,6 +151,7 @@ public class MilkLib implements ModInitializer {
 			entries.add(SPLASH_MILK_BOTTLE);
 			entries.add(LINGERING_MILK_BOTTLE);
 		});
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> entries.add(MILK_ARROW));
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Registries.ITEM.forEach(item -> {
