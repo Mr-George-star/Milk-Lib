@@ -7,6 +7,7 @@
     "CauldronBlockMixin",
     "EntityMixin",
     "GlassBottleItemMixin",
+    "ItemGroupsMixin",
     "LingeringPotionEntityMixin",
     "MilkBucketItemMixin",
     "PointedDripstoneBlockMixin",

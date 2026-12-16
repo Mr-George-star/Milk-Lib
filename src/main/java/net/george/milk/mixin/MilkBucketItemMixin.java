@@ -14,10 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DispensibleContainerItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -38,18 +35,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Item.class)
 public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 	@Inject(method = "use", at = @At("HEAD"), cancellable = true)
-	private void onUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
+	private void milkLib$onUse(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!stack.is(Items.MILK_BUCKET)) {
 			return;
 		}
 
 		BlockHitResult hitResult = milkLib$raycast(level, player);
-		if (hitResult.getType() == HitResult.Type.MISS) {
-			return;
-		}
 		if (hitResult.getType() != HitResult.Type.BLOCK) {
-			cir.setReturnValue(InteractionResult.PASS);
+			cir.setReturnValue(ItemUtils.startUsingInstantly(level, player, hand));
 			return;
 		}
 
@@ -65,8 +59,8 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 			return;
 		}
 
-		if (placeMilk(player, level, placePos, hitResult)) {
-			checkExtraContent(player, level, stack, placePos);
+		if (this.milkLib$placeMilk(player, level, placePos)) {
+			this.checkExtraContent(player, level, stack, placePos);
 			if (player instanceof ServerPlayer serverPlayer) {
 				serverPlayer.awardStat(Stats.ITEM_USED.get(Items.MILK_BUCKET));
 			}
@@ -78,7 +72,7 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 	}
 
 	@Unique
-	private boolean placeMilk(Player player, Level world, BlockPos pos, BlockHitResult hitResult) {
+	private boolean milkLib$placeMilk(Player player, Level world, BlockPos pos) {
 		Fluid fluid = MilkLib.STILL_MILK;
 		if (!(fluid instanceof FlowingFluid flowableFluid)) {
 			return false;
@@ -89,7 +83,7 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 		boolean canPlace = state.isAir() || state.canBeReplaced(fluid) || (state.getBlock() instanceof LiquidBlockContainer && ((LiquidBlockContainer) state.getBlock()).canPlaceLiquid(player, world, pos, state, fluid));
 
 		if (!canPlace) {
-			return hitResult != null && placeMilk(player, world, hitResult.getBlockPos().relative(hitResult.getDirection()), null);
+			return false;
 		}
 
 		if (world.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA)) {
@@ -103,23 +97,22 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 
 		if (state.getBlock() instanceof LiquidBlockContainer fillable && fluid == MilkLib.STILL_MILK) {
 			fillable.placeLiquid(world, pos, state, flowableFluid.getSource(false));
-			playEmptyingSound(player, world, pos);
+			this.milkLib$playEmptyingSound(player, world, pos);
 			return true;
 		}
 
-		// isLiquid
 		if (!world.isClientSide() && !state.isCollisionShapeFullBlock(world, pos)) {
 			world.destroyBlock(pos, true);
 		}
 		if (!world.setBlock(pos, targetState, 11) && !state.getFluidState().isSource()) {
 			return false;
 		}
-		playEmptyingSound(player, world, pos);
+		this.milkLib$playEmptyingSound(player, world, pos);
 		return true;
 	}
 
 	@Unique
-	private void playEmptyingSound(Player player, LevelAccessor world, BlockPos pos) {
+	private void milkLib$playEmptyingSound(Player player, LevelAccessor world, BlockPos pos) {
 		world.playSound(player, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
 		world.gameEvent(player, GameEvent.FLUID_PLACE, pos);
 	}

@@ -17,7 +17,7 @@ public class LandPathNodeMakerMixin {
 					target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"
 			),
 			name = "blockState")
-	private BlockState treatMilkAsWater(BlockState blockState) {
+	private BlockState milkLib$treatMilkAsWater(BlockState blockState) {
 		if (MilkLib.isMilk(blockState)) {
 			return Blocks.WATER.defaultBlockState();
 		}

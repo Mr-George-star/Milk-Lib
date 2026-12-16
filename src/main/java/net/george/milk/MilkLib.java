@@ -64,6 +64,12 @@ public class MilkLib implements ModInitializer {
 	public static ParticleTypeSet STILL_MILK_PARTICLES;
 	public static ParticleTypeSet FLOWING_MILK_PARTICLES;
 
+	// effect & potion
+	public static final Holder.Reference<MobEffect> RANDOM_PURGE = Registry
+			.registerForHolder(BuiltInRegistries.MOB_EFFECT, id("random_purge"), new RandomPurgeEffect());
+	public static final Holder.Reference<Potion> RANDOM_PURGE_POTION = Registry
+			.registerForHolder(BuiltInRegistries.POTION, id("random_purge"), new Potion("random_purge", createRandomPurgeEffect()));
+
 	// block registries
 	public static Block MILK_FLUID_BLOCK = registerBlock(MilkLibKeys.MILK_FLUID_BLOCK,
 			settings -> new LiquidBlock(STILL_MILK, settings),
@@ -79,11 +85,14 @@ public class MilkLib implements ModInitializer {
 					.stacksTo(1)
 					.component(DataComponents.CONSUMABLE, Consumable.builder()
 							.consumeSeconds(1.6F).animation(ItemUseAnimation.DRINK).sound(SoundEvents.GENERIC_DRINK)
-							.soundAfterConsume(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build()));
+							.soundAfterConsume(SoundEvents.GENERIC_DRINK).hasConsumeParticles(false).build())
+					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
 	public static Item SPLASH_MILK_BOTTLE = registerItem(MilkLibKeys.SPLASH_MILK_BOTTLE, SplashMilkBottle::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(1)
+					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
 	public static Item LINGERING_MILK_BOTTLE = registerItem(MilkLibKeys.LINGERING_MILK_BOTTLE, LingeringMilkBottle::new,
-			new Item.Properties().stacksTo(1));
+			new Item.Properties().stacksTo(1)
+					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
 	public static Item MILK_ARROW = registerItem(MilkLibKeys.MILK_ARROW, MilkArrowItem::new, new Item.Properties());
 
 	// entity registries
@@ -97,12 +106,6 @@ public class MilkLib implements ModInitializer {
 					.eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20)
 					.build(MilkLibKeys.MILK_ARROW_ENTITY_TYPE)
 	);
-
-	// effect & potion
-	public static final Holder.Reference<MobEffect> RANDOM_PURGE = Registry
-			.registerForHolder(BuiltInRegistries.MOB_EFFECT, id("random_purge"), new RandomPurgeEffect());
-	public static final Holder.Reference<Potion> RANDOM_PURGE_POTION = Registry
-			.registerForHolder(BuiltInRegistries.POTION, id("random_purge"), new Potion("random_purge", createRandomPurgeEffect()));
 
 	@Override
 	public void onInitialize() {
@@ -161,6 +164,8 @@ public class MilkLib implements ModInitializer {
 				list.add(Component.translatable("item.milk-lib.splash_milk_bottle.tooltip").withStyle(ChatFormatting.GRAY));
 			} else if (itemStack.is(LINGERING_MILK_BOTTLE)) {
 				list.add(Component.translatable("item.milk-lib.lingering_milk_bottle.tooltip").withStyle(ChatFormatting.GRAY));
+			} else if (itemStack.is(MILK_ARROW)) {
+				list.add(Component.translatable("effect.milk-lib.random_purge").withStyle(ChatFormatting.BLUE));
 			}
 		});
 	}

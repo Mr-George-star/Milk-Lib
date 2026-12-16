@@ -17,7 +17,7 @@ public class BirdPathNodeMakerMixin {
 					target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
 			),
 			name = "state")
-	private BlockState treatMilkAsWater(BlockState state) {
+	private BlockState milkLib$treatMilkAsWater(BlockState state) {
 		if (MilkLib.isMilk(state)) {
 			return Blocks.WATER.defaultBlockState();
 		}
