@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = MilkBucketItem.class, priority = 921) // apply sooner, minimize conflicts
+@Mixin(value = MilkBucketItem.class, priority = 921)
 public abstract class MilkBucketItemMixin extends Item implements FluidModificationItem {
 	public MilkBucketItemMixin(Settings settings) {
 		super(settings);
@@ -55,8 +55,8 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 			return;
 		}
 
-		if (placeMilk(user, world, placePos, hitResult)) {
-			onEmptied(user, world, stack, placePos);
+		if (this.milkLib$placeMilk(user, world, placePos)) {
+			this.onEmptied(user, world, stack, placePos);
 			if (user instanceof ServerPlayerEntity serverPlayer) {
 				serverPlayer.incrementStat(Stats.USED.getOrCreateStat(this));
 			}
@@ -68,7 +68,7 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 	}
 
 	@Unique
-	private boolean placeMilk(PlayerEntity player, World world, BlockPos pos, BlockHitResult hitResult) {
+	private boolean milkLib$placeMilk(PlayerEntity player, World world, BlockPos pos) {
 		Fluid fluid = MilkLib.STILL_MILK;
 		if (!(fluid instanceof FlowableFluid flowableFluid)) {
 			return false;
@@ -95,7 +95,7 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 			if (!fillable.tryFillWithFluid(world, pos, state, flowableFluid.getStill(false))) {
 				return false;
 			}
-			playEmptyingSound(player, world, pos);
+			this.milkLib$playEmptyingSound(player, world, pos);
 			return true;
 		}
 
@@ -105,12 +105,12 @@ public abstract class MilkBucketItemMixin extends Item implements FluidModificat
 		if (!world.setBlockState(pos, targetState, 11) && !state.getFluidState().isStill()) {
 			return false;
 		}
-		playEmptyingSound(player, world, pos);
+		this.milkLib$playEmptyingSound(player, world, pos);
 		return true;
 	}
 
 	@Unique
-	private void playEmptyingSound(PlayerEntity player, WorldAccess world, BlockPos pos) {
+	private void milkLib$playEmptyingSound(PlayerEntity player, WorldAccess world, BlockPos pos) {
 		world.playSound(player, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
 		world.emitGameEvent(player, GameEvent.FLUID_PLACE, pos);
 	}

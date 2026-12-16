@@ -35,8 +35,7 @@ import java.util.List;
 @Mixin(PotionEntity.class)
 public abstract class PotionEntityMixin extends ThrownItemEntity implements FlyingItemEntity, PotionItemEntityExtensions {
     @Shadow protected abstract void extinguishFire(BlockPos pos);
-    @Shadow
-    protected abstract void applyWater();
+    @Shadow protected abstract void applyWater();
     @Shadow protected abstract void applyLingeringPotion(PotionContentsComponent potion);
     @Shadow protected abstract void applySplashPotion(Iterable<StatusEffectInstance> effects, @Nullable Entity entity);
 

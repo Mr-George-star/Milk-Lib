@@ -1,6 +1,5 @@
 package net.george.milk;
 
-import com.google.common.collect.Lists;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.component.DataComponentTypes;
@@ -15,7 +14,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.math.BlockPos;
@@ -24,9 +22,6 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
-
 public class MilkCauldronBlock extends LeveledCauldronBlock {
 	static final CauldronBehavior.CauldronBehaviorMap MILK_CAULDRON_BEHAVIOR = CauldronBehavior.createMap("milk");
 	static final CauldronBehavior FILL_FROM_BUCKET = (state, world, pos, player, hand, stack) ->
@@ -34,9 +29,9 @@ public class MilkCauldronBlock extends LeveledCauldronBlock {
 	static final CauldronBehavior EMPTY_TO_BUCKET = (state, world, pos, player, hand, stack) ->
 			CauldronBehavior.emptyCauldron(state, world, pos, player, hand, stack, new ItemStack(Items.MILK_BUCKET), blockState -> blockState.get(LEVEL) == 3, SoundEvents.ITEM_BUCKET_FILL);
 	static final CauldronBehavior MILKIFY_DYEABLE_ITEM = (state, world, pos, player, hand, stack) -> {
-		if (stack.contains(DataComponentTypes.DYED_COLOR)) {
+		if (stack.isIn(ItemTags.DYEABLE)) {
 			if (!world.isClient) {
-				DyedColorComponent.setColor(stack, Lists.newArrayList(DyeItem.byColor(DyeColor.WHITE)));
+				stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(0xFFFFFF, true));
 				player.incrementStat(Stats.CLEAN_ARMOR);
 				LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
 			}
@@ -79,35 +74,7 @@ public class MilkCauldronBlock extends LeveledCauldronBlock {
 	};
 
 	public MilkCauldronBlock(Settings settings) {
-		super(Biome.Precipitation.NONE, getMilkCauldronBehaviors(), settings);
-	}
-
-	private static CauldronBehavior.CauldronBehaviorMap getMilkCauldronBehaviors() {
-		for (Field field : Items.class.getDeclaredFields()) {
-			try {
-				if (Modifier.isStatic(field.getModifiers())) {
-					Object obj = field.get(null);
-					if (obj instanceof Item item) {
-						if (item.getDefaultStack().isIn(ItemTags.DYEABLE)) {
-							MILK_CAULDRON_BEHAVIOR.map().put(item, MilkCauldronBlock.MILKIFY_DYEABLE_ITEM);
-						} else if (item instanceof BannerItem) {
-							MILK_CAULDRON_BEHAVIOR.map().put(item, MilkCauldronBlock.MILKIFY_BANNER);
-						} else if (item instanceof BlockItem blockItem) {
-							if (blockItem.getBlock() instanceof ShulkerBoxBlock) {
-								MILK_CAULDRON_BEHAVIOR.map().put(item, MilkCauldronBlock.MILKIFY_SHULKER_BOX);
-							}
-						}
-					}
-				}
-			} catch (IllegalAccessException exception) {
-				throw new RuntimeException(exception);
-			}
-		}
-
-		MILK_CAULDRON_BEHAVIOR.map().put(Items.MILK_BUCKET, FILL_FROM_BUCKET);
-		MILK_CAULDRON_BEHAVIOR.map().put(Items.BUCKET, EMPTY_TO_BUCKET);
-
-		return MILK_CAULDRON_BEHAVIOR;
+		super(Biome.Precipitation.NONE, MILK_CAULDRON_BEHAVIOR, settings);
 	}
 
 	@Override

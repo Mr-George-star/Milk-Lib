@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BrewingStandScreenHandlerPotionSlotMixin {
 	@Inject(method = "matches", at = @At("HEAD"), cancellable = true)
 	private static void milkLib$matches(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		if (stack.isOf(MilkLib.SPLASH_MILK_BOTTLE)  || stack.isOf(MilkLib.LINGERING_MILK_BOTTLE) || stack.isOf(MilkLib.MILK_BOTTLE)) {
+		if (stack.isOf(MilkLib.SPLASH_MILK_BOTTLE) || stack.isOf(MilkLib.LINGERING_MILK_BOTTLE) || stack.isOf(MilkLib.MILK_BOTTLE)) {
 			cir.setReturnValue(true);
 		}
 	}

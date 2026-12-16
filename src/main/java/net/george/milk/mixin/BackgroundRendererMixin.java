@@ -18,6 +18,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
+import java.util.Objects;
+
 @Environment(EnvType.CLIENT)
 @Mixin(BackgroundRenderer.class)
 public abstract class BackgroundRendererMixin {
@@ -42,7 +44,7 @@ public abstract class BackgroundRendererMixin {
 
 	@Inject(method = "applyFog", at = @At("HEAD"), cancellable = true)
 	private static void milkLib$applyFog(Camera camera, FogType fogType, float viewDistance, boolean thickFog, float tickDelta, CallbackInfo ci) {
-		FluidState state = MinecraftClient.getInstance().world.getFluidState(camera.getBlockPos());
+		FluidState state = Objects.requireNonNull(MinecraftClient.getInstance().world).getFluidState(camera.getBlockPos());
 		if (MilkLib.isMilk(state)) {
 			RenderSystem.setShaderFogStart(-8);
 			RenderSystem.setShaderFogEnd(5);
