@@ -56,7 +56,7 @@ public abstract class MilkBucketItemMixin implements FluidModificationItem {
 			return;
 		}
 
-		if (placeMilk(user, world, placePos)) {
+		if (this.milkLib$placeMilk(user, world, placePos)) {
 			this.onEmptied(user, world, stack, placePos);
 			if (user instanceof ServerPlayerEntity serverPlayer) {
 				serverPlayer.incrementStat(Stats.USED.getOrCreateStat(Items.MILK_BUCKET));
@@ -69,7 +69,7 @@ public abstract class MilkBucketItemMixin implements FluidModificationItem {
 	}
 
 	@Unique
-	private boolean placeMilk(PlayerEntity player, World world, BlockPos pos) {
+	private boolean milkLib$placeMilk(PlayerEntity player, World world, BlockPos pos) {
 		Fluid fluid = MilkLib.STILL_MILK;
 		if (!(fluid instanceof FlowableFluid flowableFluid)) {
 			return false;

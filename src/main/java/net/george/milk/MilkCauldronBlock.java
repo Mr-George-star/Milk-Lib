@@ -1,21 +1,21 @@
 package net.george.milk;
 
-import com.google.common.collect.Lists;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.item.*;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -30,10 +30,12 @@ public class MilkCauldronBlock extends LeveledCauldronBlock {
 	static final CauldronBehavior EMPTY_TO_BUCKET = (state, world, pos, player, hand, stack) ->
 			CauldronBehavior.emptyCauldron(state, world, pos, player, hand, stack, new ItemStack(Items.MILK_BUCKET), blockState -> blockState.get(LEVEL) == 3, SoundEvents.ITEM_BUCKET_FILL);
 	static final CauldronBehavior MILKIFY_DYEABLE_ITEM = (state, world, pos, player, hand, stack) -> {
-		if (!world.isClient) {
-			player.setStackInHand(hand, DyedColorComponent.setColor(stack, Lists.newArrayList(DyeItem.byColor(DyeColor.WHITE))));
-			player.incrementStat(Stats.CLEAN_ARMOR);
-			LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
+		if (stack.isIn(ItemTags.DYEABLE)) {
+			if (!world.isClient) {
+				stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(0xFFFFFF, true));
+				player.incrementStat(Stats.CLEAN_ARMOR);
+				LeveledCauldronBlock.decrementFluidLevel(state, world, pos);
+			}
 			return ActionResult.SUCCESS;
 		}
 		return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;

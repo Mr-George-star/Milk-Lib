@@ -156,7 +156,6 @@ public class MilkLib implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			Registries.ITEM.forEach(item -> {
 				if (item.getDefaultStack().isIn(ItemTags.DYEABLE)) {
-					LOGGER.info(String.valueOf(Registries.ITEM.getId(item)));
 					MilkCauldronBlock.addBehavior(MilkCauldronBlock.MILKIFY_DYEABLE_ITEM, item);
 				} else if (item instanceof BannerItem) {
 					MilkCauldronBlock.addBehavior(MilkCauldronBlock.MILKIFY_BANNER, item);
