@@ -4,13 +4,17 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootSubProvider;
+import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalFluidTags;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.george.milk.api.DrippableFluidManager;
+import net.george.milk.potion.MilkPotionDispenserBehavior;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.BrewingRecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -48,6 +52,25 @@ public class MilkLibDataGenerator implements DataGeneratorEntrypoint {
         pack.addProvider((output, ignored) ->
                 DrippableFluidManager.getInstance().createProvider(MilkLib.MOD_ID, output)
         );
+        pack.addProvider((output, registriesFuture) ->
+                new FabricDynamicRegistryProvider(output, registriesFuture) {
+                    @Override
+                    protected void configure(@NotNull HolderLookup.Provider registries, @NotNull Entries entries) {
+                        entries.addAll(registries.lookupOrThrow(Registries.DISPENSE_BEHAVIOR));
+                    }
+
+                    @NotNull
+                    @Override
+                    public String getName() {
+                        return "Milk Lib Registries";
+                    }
+                }
+        );
+    }
+
+    @Override
+    public void buildRegistry(RegistrySetBuilder builder) {
+        builder.add(Registries.DISPENSE_BEHAVIOR, MilkPotionDispenserBehavior::bootstrap);
     }
 
     static class BlockTagsProvider extends FabricTagsProvider.BlockTagsProvider {
@@ -81,6 +104,7 @@ public class MilkLibDataGenerator implements DataGeneratorEntrypoint {
         }
     }
 
+    @SuppressWarnings("deprecation")
     static class FluidTagsProvider extends FabricTagsProvider.FluidTagsProvider {
         public FluidTagsProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
             super(output, registriesFuture);
@@ -89,8 +113,7 @@ public class MilkLibDataGenerator implements DataGeneratorEntrypoint {
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             this.builder(MilkLibTags.MILK)
-                    .add(MilkLibKeys.STILL_MILK)
-                    .add(MilkLibKeys.FLOWING_MILK);
+                    .add(MilkLibKeys.MILK);
             this.builder(ConventionalFluidTags.MILK)
                     .addOptionalTag(MilkLibTags.MILK);
             this.builder(FluidTags.WATER)

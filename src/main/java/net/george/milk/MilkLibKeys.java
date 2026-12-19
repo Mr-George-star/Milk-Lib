@@ -10,8 +10,7 @@ import net.minecraft.world.level.material.Fluid;
 import static net.george.milk.MilkLib.id;
 
 public class MilkLibKeys {
-    public static final ResourceKey<Fluid> STILL_MILK = ResourceKey.create(Registries.FLUID, id("still_milk"));
-    public static final ResourceKey<Fluid> FLOWING_MILK = ResourceKey.create(Registries.FLUID, id("flowing_milk"));
+    public static final ResourceKey<Fluid> MILK = ResourceKey.create(Registries.FLUID, id("milk"));
 
     public static final ResourceKey<Block> MILK_FLUID_BLOCK = ResourceKey.create(Registries.BLOCK, id("milk_fluid_block"));
     public static final ResourceKey<Block> MILK_CAULDRON = ResourceKey.create(Registries.BLOCK, id("milk_cauldron"));

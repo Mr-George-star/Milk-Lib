@@ -30,7 +30,7 @@ public abstract class BackgroundRendererMixin {
 	}
 
 	@Inject(method = "setupFog", at = @At("RETURN"), cancellable = true)
-	private void milkLib$setupFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> cir, @Local(name = "fog") FogData fog) {
+	private void milkLib$setupFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir, @Local(name = "fog") FogData fog) {
 		if (level == null) {
 			cir.cancel();
 		} else {

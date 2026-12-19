@@ -23,6 +23,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -57,12 +58,8 @@ public class MilkLib implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	// fluid registries
-	public static MilkFluid STILL_MILK = Registry.register(BuiltInRegistries.FLUID,
-			MilkLibKeys.STILL_MILK, new MilkFluid.Still());
-	public static MilkFluid FLOWING_MILK = Registry.register(BuiltInRegistries.FLUID,
-			MilkLibKeys.FLOWING_MILK, new MilkFluid.Flowing());
-	public static ParticleTypeSet STILL_MILK_PARTICLES;
-	public static ParticleTypeSet FLOWING_MILK_PARTICLES;
+	public static MilkFluid MILK = Registry.register(BuiltInRegistries.FLUID, MilkLibKeys.MILK, new MilkFluid());
+	public static ParticleTypeSet MILK_PARTICLES;
 
 	// effect & potion
 	public static final Holder.Reference<MobEffect> RANDOM_PURGE = Registry
@@ -72,7 +69,7 @@ public class MilkLib implements ModInitializer {
 
 	// block registries
 	public static Block MILK_FLUID_BLOCK = registerBlock(MilkLibKeys.MILK_FLUID_BLOCK,
-			settings -> new LiquidBlock(STILL_MILK, settings),
+			settings -> new LiquidBlock(MILK, settings),
 			BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.SNOW)
 	);
 	public static Block MILK_CAULDRON = registerBlock(MilkLibKeys.MILK_CAULDRON,
@@ -89,11 +86,14 @@ public class MilkLib implements ModInitializer {
 					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
 	public static Item SPLASH_MILK_BOTTLE = registerItem(MilkLibKeys.SPLASH_MILK_BOTTLE, SplashMilkBottle::new,
 			new Item.Properties().stacksTo(1)
-					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
+					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION))
+					.dispensed(MilkPotionDispenserBehavior.SPLASH));
 	public static Item LINGERING_MILK_BOTTLE = registerItem(MilkLibKeys.LINGERING_MILK_BOTTLE, LingeringMilkBottle::new,
 			new Item.Properties().stacksTo(1)
-					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION)));
-	public static Item MILK_ARROW = registerItem(MilkLibKeys.MILK_ARROW, MilkArrowItem::new, new Item.Properties());
+					.component(DataComponents.POTION_CONTENTS, new PotionContents(RANDOM_PURGE_POTION))
+					.dispensed(MilkPotionDispenserBehavior.LINGERING));
+	public static Item MILK_ARROW = registerItem(MilkLibKeys.MILK_ARROW, MilkArrowItem::new, new Item.Properties()
+			.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE));
 
 	// entity registries
 	public static EntityType<MilkArrowEntity> MILK_ARROW_ENTITY_TYPE = Registry.register(
@@ -109,31 +109,27 @@ public class MilkLib implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		MilkPotionDispenserBehavior.register();
 		MilkLibTags.register();
 		registerMilkCauldronInteractions();
 
 		DrippableFluidManager.Register register = DrippableFluidManager.getInstance().get(MOD_ID);
-		STILL_MILK_PARTICLES = register.register("still_milk", STILL_MILK);
-		FLOWING_MILK_PARTICLES = register.register("flowing_milk", FLOWING_MILK);
+		MILK_PARTICLES = register.register("still_milk", MILK);
 
 		FluidStorage.combinedItemApiProvider(MILK_BUCKET).register(context ->
-				new FullItemFluidStorage(context, bucket -> ItemVariant.of(BUCKET), FluidVariant.of(STILL_MILK), FluidConstants.BUCKET));
+				new FullItemFluidStorage(context, bucket -> ItemVariant.of(BUCKET), FluidVariant.of(MILK), FluidConstants.BUCKET));
 		FluidStorage.combinedItemApiProvider(BUCKET).register(context ->
-				new EmptyItemFluidStorage(context, bucket -> ItemVariant.of(MILK_BUCKET), STILL_MILK, FluidConstants.BUCKET));
+				new EmptyItemFluidStorage(context, bucket -> ItemVariant.of(MILK_BUCKET), MILK, FluidConstants.BUCKET));
 		FluidStorage.combinedItemApiProvider(MILK_BOTTLE).register(context ->
-				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(STILL_MILK), FluidConstants.BOTTLE));
+				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(MILK), FluidConstants.BOTTLE));
 		FluidStorage.combinedItemApiProvider(GLASS_BOTTLE).register(context ->
-				new EmptyItemFluidStorage(context, bucket -> ItemVariant.of(MILK_BOTTLE), STILL_MILK, FluidConstants.BOTTLE));
+				new EmptyItemFluidStorage(context, bucket -> ItemVariant.of(MILK_BOTTLE), MILK, FluidConstants.BOTTLE));
 		FluidStorage.combinedItemApiProvider(SPLASH_MILK_BOTTLE).register(context ->
-				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(STILL_MILK), FluidConstants.BOTTLE));
+				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(MILK), FluidConstants.BOTTLE));
 		FluidStorage.combinedItemApiProvider(LINGERING_MILK_BOTTLE).register(context ->
-				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(STILL_MILK), FluidConstants.BOTTLE));
+				new FullItemFluidStorage(context, bottle -> ItemVariant.of(GLASS_BOTTLE), FluidVariant.of(MILK), FluidConstants.BOTTLE));
 
-		CauldronFluidContent.registerCauldron(MILK_CAULDRON, STILL_MILK, FluidConstants.BOTTLE, LayeredCauldronBlock.LEVEL);
-
-		DispenserBlock.registerBehavior(SPLASH_MILK_BOTTLE, MilkPotionDispenserBehavior.SPLASH);
-		DispenserBlock.registerBehavior(LINGERING_MILK_BOTTLE, MilkPotionDispenserBehavior.LINGERING);
-		DispenserBlock.registerProjectileBehavior(MILK_ARROW);
+		CauldronFluidContent.registerCauldron(MILK_CAULDRON, MILK, FluidConstants.BOTTLE, LayeredCauldronBlock.LEVEL);
 
 		/* events */
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
@@ -203,7 +199,7 @@ public class MilkLib implements ModInitializer {
 	}
 
 	public static boolean isMilk(FluidState state) {
-		return (STILL_MILK != null && state.is(STILL_MILK)) || (FLOWING_MILK != null && state.is(FLOWING_MILK));
+		return MILK != null && state.is(MILK);
 	}
 
 	public static boolean isMilkBottle(Item item) {

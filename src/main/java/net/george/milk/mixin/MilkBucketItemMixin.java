@@ -73,14 +73,14 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 
 	@Unique
 	private boolean milkLib$placeMilk(Player player, Level world, BlockPos pos) {
-		Fluid fluid = MilkLib.STILL_MILK;
+		Fluid fluid = MilkLib.MILK;
 		if (!(fluid instanceof FlowingFluid flowableFluid)) {
 			return false;
 		}
 
 		BlockState state = world.getBlockState(pos);
 		BlockState targetState = fluid.defaultFluidState().createLegacyBlock();
-		boolean canPlace = state.isAir() || state.canBeReplaced(fluid) || (state.getBlock() instanceof LiquidBlockContainer && ((LiquidBlockContainer) state.getBlock()).canPlaceLiquid(player, world, pos, state, fluid));
+		boolean canPlace = state.isAir() || state.canBeReplaced(fluid) || (state.getBlock() instanceof LiquidBlockContainer && ((LiquidBlockContainer) state.getBlock()).canPlaceLiquid(player, world, pos, state, fluid.defaultFluidState()));
 
 		if (!canPlace) {
 			return false;
@@ -95,8 +95,8 @@ public abstract class MilkBucketItemMixin implements DispensibleContainerItem {
 			return true;
 		}
 
-		if (state.getBlock() instanceof LiquidBlockContainer fillable && fluid == MilkLib.STILL_MILK) {
-			fillable.placeLiquid(world, pos, state, flowableFluid.getSource(false));
+		if (state.getBlock() instanceof LiquidBlockContainer fillable && fluid == MilkLib.MILK) {
+			fillable.placeLiquid(world, pos, state, flowableFluid.getSource());
 			this.milkLib$playEmptyingSound(player, world, pos);
 			return true;
 		}

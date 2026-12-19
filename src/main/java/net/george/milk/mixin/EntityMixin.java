@@ -26,14 +26,14 @@ public abstract class EntityMixin {
 		}
 	}
 
-	@WrapWithCondition(
-			method = "updateFluidInteraction",
-			at = @At(
-					value = "INVOKE",
-					target = "Lnet/minecraft/world/entity/Entity;doWaterSplashEffect()V"
-			)
-	)
-	private boolean milkLib$preventMilkSplash(Entity instance) {
-		return !instance.level().getFluidState(instance.blockPosition()).is(MilkLibTags.MILK);
-	}
+//	@WrapWithCondition(
+//			method = "updateFluidInteraction",
+//			at = @At(
+//					value = "INVOKE",
+//					target = "Lnet/minecraft/world/entity/Entity;doWaterSplashEffect()V"
+//			)
+//	)
+//	private boolean milkLib$preventMilkSplash(Entity instance) {
+//		return !instance.level().getFluidState(instance.blockPosition()).is(MilkLibTags.MILK);
+//	}
 }

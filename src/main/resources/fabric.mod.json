@@ -28,8 +28,8 @@
 		"milk-lib.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.18.6",
-		"minecraft": "26.3",
+		"fabricloader": ">=0.20.1",
+		"minecraft": ["26.4", "26.4.1"],
 		"java": ">=25",
 		"fabric-api": "*"
 	},

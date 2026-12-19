@@ -27,10 +27,9 @@ public abstract class GlassBottleItemMixin extends Item {
 	@Shadow
 	protected abstract ItemStack turnBottleIntoItem(ItemStack itemStack, Player player, ItemStack itemStackToTurnInto);
 
-	@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V",
-			ordinal = 1, shift = At.Shift.AFTER), method = "use", cancellable = true)
+	@Inject(at = @At("HEAD"), method = "use", cancellable = true)
 	public void milkLib$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-		if (MilkLib.MILK_BOTTLE != null && MilkLib.STILL_MILK != null) {
+		if (MilkLib.MILK_BOTTLE != null && MilkLib.MILK != null) {
 			BlockHitResult hitResult = Item.getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
 			BlockPos blockPos = hitResult.getBlockPos();
 			FluidState state = level.getFluidState(blockPos);

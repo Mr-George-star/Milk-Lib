@@ -13,6 +13,7 @@
     "PointedDripstoneBlockMixin",
     "PotionEntityInvoker",
     "PotionEntityMixin",
+    "SpeleothemBlockMixin",
     "SplashPotionEntityMixin",
     "pathfinding.BirdPathNodeMakerMixin",
     "pathfinding.LandPathNodeMakerMixin",
